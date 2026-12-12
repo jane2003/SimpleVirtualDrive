@@ -278,8 +278,8 @@ namespace SimpleVirtualDrive
                 }
 
                 ReportProgress(onProgress, 98, "正在写入 CUE 音轨表...");
-                // 使用带 BOM 的 UTF-8，兼容现代 EAC 与 ImgBurn 的中文 CD-Text
-                File.WriteAllText(outputCuePath, cue.ToString(), new UTF8Encoding(true));
+                // EAC 在 Windows 下按系统 ANSI 编码（简体中文即 GBK）解析 CUE，使用 UTF-8 会导致中文乱码并吞掉引号
+                File.WriteAllText(outputCuePath, cue.ToString(), Encoding.Default);
 
                 ReportProgress(onProgress, 100, "音乐 CD 镜像生成完成！");
             }
