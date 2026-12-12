@@ -36,8 +36,19 @@ namespace SimpleVirtualDrive
 
         private static readonly string[] SupportedExtensions = new string[]
         {
-            ".wav", ".flac", ".mp3", ".m4a", ".aac", ".ogg", ".wma", ".ape", ".alac", ".aiff", ".aif", ".opus", ".wv"
+            ".wav", ".flac", ".dsf", ".dff", ".mp3", ".m4a", ".aac", ".ogg", ".wma", ".ape", ".alac", ".aiff", ".aif", ".opus", ".wv"
         };
+
+        public static bool IsDsdAudioFile(string path)
+        {
+            if (string.IsNullOrEmpty(path))
+            {
+                return false;
+            }
+            string ext = Path.GetExtension(path);
+            return string.Equals(ext, ".dsf", StringComparison.OrdinalIgnoreCase)
+                || string.Equals(ext, ".dff", StringComparison.OrdinalIgnoreCase);
+        }
 
         public static bool IsSupportedAudioFile(string path)
         {
@@ -139,6 +150,7 @@ namespace SimpleVirtualDrive
             }
 
             double probedDuration = ProbeDurationWithFfmpeg(ffmpeg, filePath);
+            bool isDsd = IsDsdAudioFile(filePath);
             return new AudioTrackItem
             {
                 FilePath = Path.GetFullPath(filePath),
@@ -146,7 +158,9 @@ namespace SimpleVirtualDrive
                 Performer = string.Empty,
                 DurationSeconds = probedDuration,
                 IsNativeCdWav = false,
-                FormatInfo = ext.TrimStart('.').ToUpperInvariant() + " (自动转CD无损)"
+                FormatInfo = isDsd
+                    ? ext.TrimStart('.').ToUpperInvariant() + " (DSD→CD高保真重采样)"
+                    : ext.TrimStart('.').ToUpperInvariant() + " (自动转CD无损)"
             };
         }
 
@@ -333,9 +347,19 @@ namespace SimpleVirtualDrive
             {
                 ProcessStartInfo psi = new ProcessStartInfo();
                 psi.FileName = ffmpegPath;
-                psi.Arguments = string.Format(
-                    "-hide_banner -loglevel error -i \"{0}\" -vn -f s16le -acodec pcm_s16le -ar 44100 -ac 2 pipe:1",
-                    track.FilePath);
+                if (IsDsdAudioFile(track.FilePath))
+                {
+                    // DSD (DSF/DFF) 含大量 20kHz 以上超声量化噪声：先用二阶低通滤除超声噪声，再通过三角抖动高质量重采样到 CD-DA 44.1kHz/16-bit
+                    psi.Arguments = string.Format(
+                        "-hide_banner -loglevel error -i \"{0}\" -vn -af \"lowpass=f=22000:poles=2,aresample=44100:dither_method=triangular\" -f s16le -acodec pcm_s16le -ar 44100 -ac 2 pipe:1",
+                        track.FilePath);
+                }
+                else
+                {
+                    psi.Arguments = string.Format(
+                        "-hide_banner -loglevel error -i \"{0}\" -vn -f s16le -acodec pcm_s16le -ar 44100 -ac 2 pipe:1",
+                        track.FilePath);
+                }
                 psi.UseShellExecute = false;
                 psi.CreateNoWindow = true;
                 psi.RedirectStandardOutput = true;

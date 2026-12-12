@@ -1123,7 +1123,7 @@ namespace SimpleVirtualDrive
 
             // 第4行：提示文本
             _lblAudioStatus = new Label();
-            _lblAudioStatus.Text = "提示：拖入 WAV/FLAC/MP3 等音乐文件排序后生成，拷到台式机用 EAC 加载 .cue 即可直接刻录。";
+            _lblAudioStatus.Text = "提示：拖入 WAV/FLAC/DSF/DFF/MP3 等音乐文件排序后生成，拷到台式机用 EAC 加载 .cue 即可直接刻录。";
             _lblAudioStatus.ForeColor = Color.FromArgb(90, 90, 90);
             _lblAudioStatus.AutoSize = true;
             _lblAudioStatus.Margin = new Padding(0, S(2), 0, S(2));
@@ -1143,7 +1143,7 @@ namespace SimpleVirtualDrive
             using (OpenFileDialog ofd = new OpenFileDialog())
             {
                 ofd.Title = "选择要制作音乐 CD 的音频文件";
-                ofd.Filter = "音频文件 (*.wav;*.flac;*.mp3;*.m4a;*.ape;*.ogg;*.wma;*.aiff;*.wv)|*.wav;*.flac;*.mp3;*.m4a;*.ape;*.ogg;*.wma;*.aiff;*.aif;*.wv;*.aac;*.opus|所有文件 (*.*)|*.*";
+                ofd.Filter = "音频文件 (*.wav;*.flac;*.dsf;*.dff;*.mp3;*.m4a;*.ape;*.ogg;*.wma;*.aiff;*.wv)|*.wav;*.flac;*.dsf;*.dff;*.mp3;*.m4a;*.ape;*.ogg;*.wma;*.aiff;*.aif;*.wv;*.aac;*.opus|DSD 音频文件 (*.dsf;*.dff)|*.dsf;*.dff|所有文件 (*.*)|*.*";
                 ofd.Multiselect = true;
                 if (ofd.ShowDialog(this) == DialogResult.OK)
                 {
@@ -1212,7 +1212,7 @@ namespace SimpleVirtualDrive
 
             if (audioFiles.Count == 0)
             {
-                MessageBox.Show(this, "未找到支持的音频文件（支持 WAV / FLAC / MP3 / M4A / APE 等）。",
+                MessageBox.Show(this, "未找到支持的音频文件（支持 WAV / FLAC / DSF / DFF / MP3 / M4A / APE 等）。",
                     "提示", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 return;
             }
